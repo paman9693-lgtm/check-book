@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ post.title }} · The Journal{% endblock %}
+{% block content %}
+<article class="article">
+  <header class="article-header">
+    <p class="eyebrow">{{ post.category.name }}</p>
+    <h1>{{ post.title }}</h1>
+    <p class="dek">{{ post.excerpt }}</p>
+    <div class="article-meta">
+      <div class="avatar">{{ post.author.username|first|upper }}</div>
+      <div><strong>{{ post.author.get_full_name|default:post.author.username }}</strong><span>{{ post.created_at|date:"F d, Y" }} · {{ post.read_time }} min read</span></div>
+    </div>
+  </header>
+  <div class="article-rule"></div>
+  <div class="article-body">{{ post.content|linebreaks }}</div>
+</article>
+
+<section class="comments">
+  <h2>Conversation <span>{{ comments.count }}</span></h2>
+  {% for comment in comments %}
+    <div class="comment"><div class="avatar">{{ comment.name|first|upper }}</div><div><strong>{{ comment.name }}</strong><time>{{ comment.created_at|date:"M d, Y" }}</time><p>{{ comment.body|linebreaks }}</p></div></div>
+  {% endfor %}
+  <form method="post" class="comment-form">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="button" type="submit">Post comment</button>
+  </form>
+</section>
+{% if related %}
+<section class="content-section"><div class="section-heading"><div><p class="eyebrow">Keep reading</p><h2>Related stories</h2></div></div><div class="post-grid">
+{% for item in related %}
+<article class="post-card"><p class="eyebrow">{{ item.category.name }}</p><h3><a href="{{ item.get_absolute_url }}">{{ item.title }}</a></h3><p>{{ item.excerpt }}</p></article>
+{% endfor %}</div></section>
+{% endif %}
+{% endblock %}

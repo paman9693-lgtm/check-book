@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name }} · The Journal{% endblock %}
+{% block content %}
+<section class="content-section category-page">
+  <div class="section-heading"><div><p class="eyebrow">Topic</p><h1>{{ category.name }}</h1></div></div>
+  <div class="post-grid">
+    {% for post in posts %}
+    <article class="post-card"><p class="eyebrow">{{ post.category.name }}</p><h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3><p>{{ post.excerpt }}</p><div class="meta"><span>{{ post.created_at|date:"M d" }}</span><span>{{ post.read_time }} min read</span></div></article>
+    {% empty %}<p>No published stories in this category yet.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}
