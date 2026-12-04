@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Issue delete karein{% endblock %}
+{% block content %}
+<section class="confirm-card panel">
+    <span class="confirm-icon">!</span>
+    <p class="eyebrow">DELETE ISSUE</p>
+    <h1>Is issue ko delete karein?</h1>
+    <p><strong>{{ issue.title }}</strong> aur iski status history permanently delete ho jayegi.</p>
+    <form method="post" class="button-row">{% csrf_token %}<a class="button button-secondary" href="{% url 'issue_detail' issue.pk %}">Cancel</a><button class="button button-danger" type="submit">Haan, delete karein</button></form>
+</section>
+{% endblock %}

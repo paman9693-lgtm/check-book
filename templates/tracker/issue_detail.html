@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ issue.title }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'issue_list' %}">Issues</a><span>/</span><span>{{ issue.title }}</span></div>
+<section class="detail-heading">
+    <div class="detail-title">
+        <p class="eyebrow">{{ issue.dataset }}{% if issue.column_name %} / {{ issue.column_name }}{% endif %}</p>
+        <h1>{{ issue.title }}</h1>
+        <div class="detail-badges"><span class="badge status-{{ issue.status }}">{{ issue.get_status_display }}</span><span class="severity-label severity-text-{{ issue.severity }}">{{ issue.get_severity_display }} severity</span><span class="type-label">{{ issue.get_issue_type_display }}</span></div>
+    </div>
+    <div class="button-row"><a class="button button-secondary" href="{% url 'issue_edit' issue.pk %}">Edit details</a><a class="button button-danger-outline" href="{% url 'issue_delete' issue.pk %}">Delete</a></div>
+</section>
+<div class="detail-layout">
+    <div class="detail-main">
+        <section class="panel detail-panel"><p class="eyebrow">PROBLEM REPORT</p><h2>Description</h2><p class="body-copy">{{ issue.description|linebreaksbr }}</p>
+            <div class="comparison-grid">
+                <div class="comparison-box"><span>Expected value</span><p>{{ issue.expected_value|default:"Not provided"|linebreaksbr }}</p></div>
+                <div class="comparison-box comparison-actual"><span>Observed value</span><p>{{ issue.actual_value|default:"Not provided"|linebreaksbr }}</p></div>
+            </div>
+        </section>
+        {% if issue.resolution or issue.verification_notes %}
+        <section class="panel detail-panel"><p class="eyebrow">FIX & RECHECK</p><h2>Resolution record</h2>
+            {% if issue.resolution %}<div class="note-block"><strong>Fix summary</strong><p>{{ issue.resolution|linebreaksbr }}</p></div>{% endif %}
+            {% if issue.verification_notes %}<div class="note-block note-verified"><strong>Recheck notes{% if issue.verified_at %} · {{ issue.verified_at|date:"d M Y, H:i" }}{% endif %}</strong><p>{{ issue.verification_notes|linebreaksbr }}</p></div>{% endif %}
+        </section>
+        {% endif %}
+        <section class="panel detail-panel"><p class="eyebrow">AUDIT TRAIL</p><h2>Status history</h2>
+            {% if issue.status_history.all %}
+                <div class="timeline">{% for event in issue.status_history.all %}
+                <div class="timeline-item"><span class="timeline-dot"></span><div><strong>{{ event.get_from_status_display }} → {{ event.get_to_status_display }}</strong><p>{% if event.note %}{{ event.note|linebreaksbr }}{% else %}Status update kiya gaya.{% endif %}</p><small>{{ event.changed_at|date:"d M Y, H:i" }}</small></div></div>
+                {% endfor %}</div>
+            {% else %}<p class="muted-copy">Abhi tak koi status change nahi hua.</p>{% endif %}
+        </section>
+    </div>
+    <aside class="detail-sidebar">
+        <section class="panel meta-panel"><p class="eyebrow">ISSUE DETAILS</p>
+            <div class="meta-row"><span>Affected rows</span><strong>{{ issue.affected_rows }}</strong></div>
+            <div class="meta-row"><span>Reported by</span><strong>{{ issue.reporter|default:"—" }}</strong></div>
+            <div class="meta-row"><span>Assigned to</span><strong>{{ issue.assignee|default:"—" }}</strong></div>
+            <div class="meta-row"><span>Created</span><strong>{{ issue.created_at|date:"d M Y, H:i" }}</strong></div>
+            <div class="meta-row"><span>Last updated</span><strong>{{ issue.updated_at|date:"d M Y, H:i" }}</strong></div>
+            {% if issue.verified_at %}<div class="meta-row"><span>Verified on</span><strong>{{ issue.verified_at|date:"d M Y, H:i" }}</strong></div>{% endif %}
+        </section>
+        <section class="panel status-panel"><p class="eyebrow">MOVE WORK FORWARD</p><h2>Update status</h2>
+            <form method="post" action="{% url 'issue_update_status' issue.pk %}">
+                {% csrf_token %}
+                {% if status_form.status.field.choices %}
+                    <div class="field"><label for="{{ status_form.status.id_for_label }}">{{ status_form.status.label }}</label>{{ status_form.status }}{{ status_form.status.errors }}</div>
+                    <div class="field"><label for="{{ status_form.resolution.id_for_label }}">{{ status_form.resolution.label }}</label>{{ status_form.resolution }}<small>Fix ko recheck ke liye ready mark karte waqt required.</small>{{ status_form.resolution.errors }}</div>
+                    <div class="field"><label for="{{ status_form.verification_notes.id_for_label }}">{{ status_form.verification_notes.label }}</label>{{ status_form.verification_notes }}<small>Recheck pass mark karte waqt required.</small>{{ status_form.verification_notes.errors }}</div>
+                    <button class="button button-primary button-full" type="submit">Status update karein</button>
+                {% else %}<p class="muted-copy">Yeh issue verified hai. Dobara recheck karna ho to ise edit karke naya status shuru karein.</p>{% endif %}
+            </form>
+        </section>
+    </aside>
+</div>
+{% endblock %}

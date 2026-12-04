@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Saare issues{% endblock %}
+{% block content %}
+<section class="page-heading heading-row">
+    <div><p class="eyebrow">ISSUE REGISTER</p><h1>Saare data issues</h1><p class="subheading">Search karein, filter karein, aur har report ka status dekhein.</p></div>
+    <a class="button button-primary" href="{% url 'issue_create' %}">+ Naya issue</a>
+</section>
+<form class="filter-bar" method="get">
+    <label class="search-field"><span class="sr-only">Search issues</span><span class="search-icon">⌕</span><input type="search" name="q" value="{{ search }}" placeholder="Title, dataset, column ya assignee..."></label>
+    <label><span class="sr-only">Status</span><select name="status"><option value="">Saare statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label><span class="sr-only">Severity</span><select name="severity"><option value="">Saari severities</option>{% for value,label in severities %}<option value="{{ value }}" {% if selected_severity == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <button class="button button-secondary" type="submit">Filter</button>
+    {% if search or selected_status or selected_severity %}<a class="clear-link" href="{% url 'issue_list' %}">Clear</a>{% endif %}
+</form>
+<section class="panel table-panel">
+    <div class="result-count">{{ issues|length }} issue{{ issues|length|pluralize }} mile</div>
+    {% if issues %}
+    <div class="table-wrap"><table>
+        <thead><tr><th>Issue</th><th>Dataset / column</th><th>Severity</th><th>Status</th><th>Assignee</th><th>Updated</th></tr></thead>
+        <tbody>{% for issue in issues %}
+        <tr>
+            <td><a class="table-title" href="{% url 'issue_detail' issue.pk %}">{{ issue.title }}</a><span class="table-subtitle">{{ issue.get_issue_type_display }}</span></td>
+            <td>{{ issue.dataset }}{% if issue.column_name %}<span class="table-subtitle">{{ issue.column_name }}</span>{% endif %}</td>
+            <td><span class="severity-label severity-text-{{ issue.severity }}">{{ issue.get_severity_display }}</span></td>
+            <td><span class="badge status-{{ issue.status }}">{{ issue.get_status_display }}</span></td>
+            <td>{{ issue.assignee|default:"—" }}</td>
+            <td>{{ issue.updated_at|date:"d M Y" }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}
+    <div class="empty-state"><span class="empty-icon">⌕</span><h3>Koi matching issue nahi mila</h3><p>Search ya filters badal kar dekhein.</p><a class="text-link" href="{% url 'issue_list' %}">Saare issues dekhein</a></div>
+    {% endif %}
+</section>
+{% endblock %}

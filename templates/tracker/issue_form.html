@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs"><a href="{% url 'issue_list' %}">Issues</a><span>/</span><span>{{ page_title }}</span></div>
+<section class="page-heading"><p class="eyebrow">DATA QUALITY</p><h1>{{ page_title }}</h1><p class="subheading">Problem ko itni detail mein likhein ki fix ke baad use dobara verify kiya ja sake.</p></section>
+<form method="post" class="panel form-panel">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="form-grid">
+        <div class="field field-wide"><label for="{{ form.title.id_for_label }}">Issue title <span class="required">*</span></label>{{ form.title }}{{ form.title.errors }}</div>
+        <div class="field"><label for="{{ form.dataset.id_for_label }}">Dataset / table <span class="required">*</span></label>{{ form.dataset }}{{ form.dataset.errors }}</div>
+        <div class="field"><label for="{{ form.column_name.id_for_label }}">Column name</label>{{ form.column_name }}{{ form.column_name.errors }}</div>
+        <div class="field"><label for="{{ form.issue_type.id_for_label }}">Problem type <span class="required">*</span></label>{{ form.issue_type }}{{ form.issue_type.errors }}</div>
+        <div class="field"><label for="{{ form.severity.id_for_label }}">Severity <span class="required">*</span></label>{{ form.severity }}{{ form.severity.errors }}</div>
+        <div class="field field-wide"><label for="{{ form.description.id_for_label }}">Problem description <span class="required">*</span></label>{{ form.description }}{{ form.description.errors }}</div>
+        <div class="field"><label for="{{ form.expected_value.id_for_label }}">Expected value / rule</label>{{ form.expected_value }}{{ form.expected_value.errors }}</div>
+        <div class="field"><label for="{{ form.actual_value.id_for_label }}">Observed value / example</label>{{ form.actual_value }}{{ form.actual_value.errors }}</div>
+        <div class="field"><label for="{{ form.affected_rows.id_for_label }}">Affected rows</label>{{ form.affected_rows }}{{ form.affected_rows.errors }}</div>
+        <div class="field"><label for="{{ form.reporter.id_for_label }}">Reported by</label>{{ form.reporter }}{{ form.reporter.errors }}</div>
+        <div class="field"><label for="{{ form.assignee.id_for_label }}">Assigned to</label>{{ form.assignee }}{{ form.assignee.errors }}</div>
+    </div>
+    <div class="form-actions"><a class="button button-secondary" href="{% if issue %}{% url 'issue_detail' issue.pk %}{% else %}{% url 'issue_list' %}{% endif %}">Cancel</a><button class="button button-primary" type="submit">{% if issue %}Changes save karein{% else %}Issue report karein{% endif %}</button></div>
+</form>
+{% endblock %}

@@ -1,34 +1,37 @@
-# The Journal - Django Blog CMS
+# Data Recheck
 
-A polished, responsive Django blog and article management system.
+Data Recheck is a Django app for reporting data-quality problems and tracking them through repair and verification.
 
 ## Features
 
-- Published and draft stories
-- Categories and featured articles
-- Full-text search
-- Comments
-- Author dashboard
-- Story create, edit, and delete workflows
-- Django authentication and registration
-- Responsive magazine-style interface
-- Django admin integration
+- Dashboard counts for open, in-progress, recheck-pending, and verified issues
+- Issue reports with dataset, column, problem type, severity, expected/observed values, and affected-row count
+- Search and status/severity filters
+- A guided status workflow: Open → In progress → Fixed → Verified
+- Required fix and recheck notes, plus a status-change audit trail
+- Django admin support
 
-## Setup
+## Run locally
 
-```bash
+```powershell
 python -m pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/`.
+Open <http://127.0.0.1:8000/>.
 
-For production, set a unique `DJANGO_SECRET_KEY` environment variable and configure
-`DEBUG` and `ALLOWED_HOSTS` for your deployment environment.
+To manage records through Django admin, create an administrator:
 
-To use the Django admin:
-
-```bash
+```powershell
 python manage.py createsuperuser
+```
+
+For deployment, set `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=false`, and
+`DJANGO_ALLOWED_HOSTS` to a comma-separated list of trusted host names.
+
+## Tests
+
+```powershell
+python manage.py test
 ```

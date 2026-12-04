@@ -1,5 +1,0 @@
-{% extends 'base.html' %}
-{% block title %}Join · The Journal{% endblock %}
-{% block content %}
-<section class="form-page narrow"><div class="form-heading"><p class="eyebrow">Start writing</p><h1>Create account</h1></div><form method="post" class="auth-form">{% csrf_token %}{{ form.as_p }}<button class="button" type="submit">Create account</button></form><p class="auth-link">Already a member? <a href="{% url 'login' %}">Sign in</a></p></section>
-{% endblock %}

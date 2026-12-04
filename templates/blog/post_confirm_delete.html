@@ -1,4 +1,0 @@
-{% extends 'base.html' %}
-{% block content %}
-<section class="form-page narrow"><p class="eyebrow">Delete story</p><h1>Are you sure?</h1><p>“{{ post.title }}” will be permanently deleted.</p><form method="post">{% csrf_token %}<div class="form-actions"><a href="{% url 'dashboard' %}">Cancel</a><button class="button danger-button" type="submit">Delete permanently</button></div></form></section>
-{% endblock %}
